@@ -12,7 +12,7 @@ Inspired by a short demo video of a "touch grass" website. This is an original i
 - **Hand**: the pointer is ray-marched onto the hill and stamped into a decaying 384x384 "trail" texture. Blades read that texture to bend away and flatten, then recover over a few seconds.
 - **Sky**: a gradient dome with procedural clouds, sun, moon and stars.
 - **Tree**: a heart-shaped canopy built from a few hundred flat-shaded blobs.
-- **Time of day**: every colour and light is a preset that gets tweened.
+- **Time of day**: every colour and light is a preset that gets tweened. Pick one from the pill, or focus it and use the arrow keys, Home and End.
 
 ## Run it
 
@@ -22,7 +22,7 @@ npm run dev      # http://localhost:5173
 npm run build    # static site in dist/
 ```
 
-URL options: `?time=morning|golden|night`, `?q=low` (fewer blades), `?blades=150000`, `?capture=1` (pause the loop and render frames by hand with `__grass.advance(dt)`, handy for recording).
+URL options: `?time=morning|golden|night` (other values fall back to golden), `?q=low` (fewer blades), `?blades=150000`, `?capture=1` (pause the loop and render frames by hand with `__grass.advance(dt)`, handy for recording).
 
 ## Hosting
 

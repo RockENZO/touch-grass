@@ -81,13 +81,17 @@ resize();
 let from = clonePreset(PRESETS.golden), to = PRESETS.golden, mixT = 1, mixDur = 1.6;
 let current = 'golden';
 function setTime(name, instant = false) {
-  if (!PRESETS[name]) return;
+  if (!Object.prototype.hasOwnProperty.call(PRESETS, name)) return;
   from = clonePreset(cur);
   to = PRESETS[name];
   mixT = instant ? 1 : 0;
   current = name;
   document.body.dataset.time = name;
-  document.querySelectorAll('.pill button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.time === name)));
+  document.querySelectorAll('.pill button').forEach((b) => {
+    const selected = b.dataset.time === name;
+    b.setAttribute('aria-selected', String(selected));
+    b.tabIndex = selected ? 0 : -1; // roving tabindex: only the selected tab is a Tab stop
+  });
   placeThumb();
   if (instant) mixPresets(cur, from, to, 1);
 }
@@ -99,6 +103,18 @@ function placeThumb() {
   thumb.style.transform = `translateX(${b.offsetLeft}px)`;
 }
 document.querySelectorAll('.pill button').forEach((b) => b.addEventListener('click', () => setTime(b.dataset.time)));
+// WAI-ARIA tabs keyboard pattern: arrows (wrapping), Home and End select and focus a tab.
+document.getElementById('pill').addEventListener('keydown', (e) => {
+  const tabs = [...document.querySelectorAll('.pill button')];
+  const i = tabs.indexOf(document.activeElement);
+  if (i < 0) return;
+  const next = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+  if (next === undefined) return;
+  e.preventDefault();
+  const tab = tabs[(next + tabs.length) % tabs.length];
+  setTime(tab.dataset.time);
+  tab.focus();
+});
 addEventListener('resize', placeThumb);
 document.fonts?.ready.then(placeThumb);
 setTime(params.get('time') || 'golden', true);
