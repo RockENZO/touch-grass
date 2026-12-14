@@ -20,6 +20,7 @@ Inspired by a short demo video of a "touch grass" website. This is an original i
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # static site in dist/
+npm test         # browser tests (needs Playwright with Chromium installed)
 ```
 
 URL options: `?time=morning|golden|night` (other values fall back to golden), `?q=low` (fewer blades), `?blades=150000`, `?capture=1` (pause the loop and render frames by hand with `__grass.advance(dt)`, handy for recording).
