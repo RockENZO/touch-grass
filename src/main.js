@@ -117,7 +117,10 @@ document.getElementById('pill').addEventListener('keydown', (e) => {
 });
 addEventListener('resize', placeThumb);
 document.fonts?.ready.then(placeThumb);
-setTime(params.get('time') || 'golden', true);
+// Resolve unknown ?time values to golden here: setTime ignores names that are not presets,
+// which would leave the tabs without their roving tabindex and body[data-time].
+const startTime = params.get('time');
+setTime(Object.prototype.hasOwnProperty.call(PRESETS, startTime) ? startTime : 'golden', true);
 requestAnimationFrame(placeThumb);
 
 // ---- the hand
