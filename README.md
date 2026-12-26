@@ -9,7 +9,7 @@ Inspired by a short demo video of a "touch grass" website. This is an original i
 ## How it works
 
 - **Grass**: ~260k instanced blades drawn in a single draw call. Wind, bending and lying-down all happen in the vertex shader.
-- **Hand**: the pointer is ray-marched onto the hill and stamped into a decaying 384x384 "trail" texture. Blades read that texture to bend away and flatten, then recover over a few seconds.
+- **Hand**: the pointer is ray-marched onto the hill and stamped into a decaying 384x384 "trail" texture. Blades read that texture to bend away and flatten, then recover over a few seconds. On a touchscreen each finger leaves its own path.
 - **Sky**: a gradient dome with procedural clouds, sun, moon and stars.
 - **Tree**: a heart-shaped canopy built from a few hundred flat-shaded blobs.
 - **Time of day**: every colour and light is a preset that gets tweened. Pick one from the pill, or focus it and use the arrow keys, Home and End.

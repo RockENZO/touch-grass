@@ -20,7 +20,7 @@ export class Trail {
     this.texture.wrapS = this.texture.wrapT = THREE.ClampToEdgeWrapping;
     this.texture.needsUpdate = true;
     this.dirty = false;
-    this.last = null;
+    this.last = new Map(); // previous position of each pointer that is in the grass
   }
 
   /** Stamp a soft brush at a world position. `press` makes it bigger and stronger. */
@@ -54,23 +54,25 @@ export class Trail {
     this.dirty = true;
   }
 
-  /** Stamp along the segment from the previous position to this one. */
-  move(x, z, radius, strength) {
-    if (this.last) {
-      const dx = x - this.last.x, dz = z - this.last.z;
+  /** Stamp along the segment from this pointer's previous position to this one. */
+  move(x, z, radius, strength, pointer = 0) {
+    const last = this.last.get(pointer);
+    if (last) {
+      const dx = x - last.x, dz = z - last.z;
       const dist = Math.hypot(dx, dz);
       const steps = Math.max(1, Math.ceil(dist / (radius * 0.35)));
       for (let s = 1; s <= steps; s++) {
         const t = s / steps;
-        this.stamp(this.last.x + dx * t, this.last.z + dz * t, dx, dz, radius, strength);
+        this.stamp(last.x + dx * t, last.z + dz * t, dx, dz, radius, strength);
       }
     } else {
       this.stamp(x, z, 0, 1, radius, strength);
     }
-    this.last = { x, z };
+    this.last.set(pointer, { x, z });
   }
 
-  release() { this.last = null; }
+  /** Lift a pointer out of the grass, so its next touch starts a new path. */
+  release(pointer = 0) { this.last.delete(pointer); }
 
   update(dt, recovery = 5.5) {
     const k = Math.exp(-dt / recovery);

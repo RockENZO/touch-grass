@@ -126,7 +126,8 @@ requestAnimationFrame(placeThumb);
 // ---- the hand
 const hand = document.getElementById('hand');
 const hint = document.getElementById('hint');
-const mouse = { x: 0, y: 0, nx: 0, ny: 0, down: false, seen: false };
+const mouse = { nx: 0, ny: 0, seen: false };
+const pressed = new Set(); // ids of the pointers currently held down
 const ray = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
 const tmp = new THREE.Vector3();
@@ -155,29 +156,38 @@ function groundPoint(px, py) {
   return hit;
 }
 
-function touch(px, py) {
+function touch(px, py, pointer = 0) {
   const g = groundPoint(px, py);
   if (!g) return;
   const dist = Math.hypot(g.x, g.z);
-  const press = mouse.down ? 1 : 0;
+  const press = pressed.has(pointer) ? 1 : 0;
   const radius = (1.35 + dist * 0.06) * (1 + press * 0.55);
-  trail.move(g.x, g.z, radius, 0.9 + press * 0.1);
+  trail.move(g.x, g.z, radius, 0.9 + press * 0.1, pointer);
 }
 
 function onMove(e) {
-  mouse.x = e.clientX; mouse.y = e.clientY;
-  mouse.nx = (e.clientX / innerWidth) * 2 - 1;
-  mouse.ny = (e.clientY / innerHeight) * 2 - 1;
-  hand.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-  hand.style.opacity = 1;
+  if (e.isPrimary) { // the view and the drawn hand follow one finger, not each in turn
+    mouse.nx = (e.clientX / innerWidth) * 2 - 1;
+    mouse.ny = (e.clientY / innerHeight) * 2 - 1;
+    hand.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    hand.style.opacity = 1;
+  }
   if (!mouse.seen) { mouse.seen = true; setTimeout(() => hint.classList.add('gone'), 3500); }
-  if (e.target.closest?.('.pill')) { trail.release(); return; }
-  touch(e.clientX, e.clientY);
+  if (e.target.closest?.('.pill')) { trail.release(e.pointerId); return; }
+  touch(e.clientX, e.clientY, e.pointerId);
+}
+function onUp(e) {
+  pressed.delete(e.pointerId);
+  hand.classList.toggle('down', pressed.size > 0);
+  // A mouse or a hovering pen is still over the grass. A finger is gone, and its next touch
+  // may be anywhere; so is any pointer the system cancelled (a gesture, a call, a lost pen).
+  if (e.pointerType === 'touch' || e.type === 'pointercancel') trail.release(e.pointerId);
 }
 addEventListener('pointermove', onMove);
-addEventListener('pointerdown', (e) => { mouse.down = true; hand.classList.add('down'); onMove(e); });
-addEventListener('pointerup', () => { mouse.down = false; hand.classList.remove('down'); if (coarse) trail.release(); });
-document.addEventListener('pointerleave', () => { hand.style.opacity = 0; trail.release(); });
+addEventListener('pointerdown', (e) => { pressed.add(e.pointerId); hand.classList.add('down'); onMove(e); });
+addEventListener('pointerup', onUp);
+addEventListener('pointercancel', onUp);
+document.addEventListener('pointerleave', (e) => { hand.style.opacity = 0; trail.release(e.pointerId); });
 
 // ---- loop
 const clock = new THREE.Clock();
@@ -223,4 +233,4 @@ function frame() {
 if (!capture) requestAnimationFrame(frame);
 
 // for tests / tinkering from the console
-window.__grass = { advance: step, setTime, touch, trail, camera, TRAIL, get t() { return t; } };
+window.__grass = { advance: step, setTime, touch, groundPoint, trail, camera, TRAIL, get t() { return t; } };
